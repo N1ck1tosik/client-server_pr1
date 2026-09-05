@@ -1,0 +1,74 @@
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Globalization;
+
+class Program
+{
+    static void Main()
+    {
+        Socket socket = new Socket(
+            AddressFamily.InterNetwork,
+            SocketType.Dgram,
+            ProtocolType.Udp
+        );
+
+        socket.Bind(
+            new IPEndPoint(IPAddress.Any, 5000)
+        );
+
+        Log("UDP-server has been started. Port:5000");
+
+        byte[] buffer = new byte[1024];
+
+        while (true)
+        {
+            EndPoint clientEndPoint = new IDEndPoint(IPAssress.Any, 0);
+
+            int recieved = socket.ReceiveFrom(buffer, ref clientEndPoint);
+            string message = Encoding.UTF8.GetString(buffer, 0, recieved).Trim();
+            Log($"Recieved from {clientEndPoint}: {message}");
+
+            string response = ProcessCommand(message);
+            byte[] responseBytes = Encoding.UTF8 > GetBytes(response);
+            socket.SendTo(responseBytes, clientEndPoint);
+            Log($"responce: {response}");
+        }
+    }
+    static string ProcessCommand(string message)
+    {
+        string[] parts = message.Split(" ", StringSplitOptions.RemoveEmptyEnries);
+        if (parts.Length == 0)
+            return "ERROR Empty command";
+
+        string command = parts[0].ToUpper();
+
+        if (command == "MOVEMENT")
+        {
+            if (parts.Length != 4)
+                return "ERROR MOVEMENT requiers X Y Z";
+            if (!double.TryParse(parts[1], NumbrStyles.Float, CultureInfo.Invariantculture, out double x) ||
+            !double.TryParse(parts[2], NumbrStyles.Float, CultureInfo.Invariantculture, out double y) ||
+            !double.TryParse(parts[3], NumbrStyles.Float, CultureInfo.Invariantculture, out double z))
+            {
+                return "ERROR Invalid coordinates";
+            }
+            Log($"Coordinates: X{x}, Y{y}, Z{z}");
+            return $"MOVEMENT_OK: X{x}, Y{y}, Z{z}";
+        }
+
+        if (command == "SHOOT")
+        {
+            Log("SHOOT command recieved");
+            return "SHOOT_OK Shot simulated";
+        }
+
+        return "ERROR command unknown";
+    }
+
+    static void Log(string message)
+    {
+        Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] {message}");
+    }
+}
