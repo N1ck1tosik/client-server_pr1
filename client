@@ -12,7 +12,6 @@ class Program
         string serverIp = "127.0.0.1";
         int serverPort = 5000;
 
-        // Создаём UDP-сокет
         Socket socket = new Socket(
             AddressFamily.InterNetwork,
             SocketType.Dgram,
@@ -24,11 +23,11 @@ class Program
             serverPort
         );
 
-        Console.WriteLine("UDP-клиент запущен.");
-        Console.WriteLine("Команды:");
-        Console.WriteLine("  M - отправить MOVEMENT");
-        Console.WriteLine("  S - отправить SHOOT");
-        Console.WriteLine("  Q - выход");
+        Console.WriteLine("UDP-client started.");
+        Console.WriteLine("commands:");
+        Console.WriteLine("  M - send MOVEMENT");
+        Console.WriteLine("  S - send SHOOT");
+        Console.WriteLine("  Q - exit");
 
         // Начальные координаты
         double x = 0;
@@ -87,7 +86,7 @@ class Program
 
         socket.Close();
 
-        Console.WriteLine("Клиент остановлен.");
+        Console.WriteLine("Client stopped.");
     }
 
     static void SendCommand(
@@ -103,7 +102,7 @@ class Program
         );
 
         Console.WriteLine(
-            $"Отправлено: {command}"
+            $"Sent: {command}"
         );
     }
 
@@ -128,7 +127,7 @@ class Program
         );
 
         Console.WriteLine(
-            $"Ответ сервера: {response}"
+            $"Server resp: {response}"
         );
     }
 }
