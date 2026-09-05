@@ -1,0 +1,134 @@
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+
+class Program
+{
+    static void Main()
+    {
+        // IP и порт сервера
+        string serverIp = "127.0.0.1";
+        int serverPort = 5000;
+
+        // Создаём UDP-сокет
+        Socket socket = new Socket(
+            AddressFamily.InterNetwork,
+            SocketType.Dgram,
+            ProtocolType.Udp
+        );
+
+        EndPoint serverEndPoint = new IPEndPoint(
+            IPAddress.Parse(serverIp),
+            serverPort
+        );
+
+        Console.WriteLine("UDP-клиент запущен.");
+        Console.WriteLine("Команды:");
+        Console.WriteLine("  M - отправить MOVEMENT");
+        Console.WriteLine("  S - отправить SHOOT");
+        Console.WriteLine("  Q - выход");
+
+        // Начальные координаты
+        double x = 0;
+        double y = 0;
+        double z = 0;
+
+        while (true)
+        {
+            // Проверяем, есть ли ввод с клавиатуры
+            if (Console.KeyAvailable)
+            {
+                ConsoleKey key = Console.ReadKey(true).Key;
+
+                if (key == ConsoleKey.Q)
+                {
+                    break;
+                }
+
+                if (key == ConsoleKey.S)
+                {
+                    SendCommand(
+                        socket,
+                        serverEndPoint,
+                        "SHOOT"
+                    );
+
+                    ReceiveResponse(
+                        socket,
+                        serverEndPoint
+                    );
+                }
+            }
+
+            // Изменяем координаты для демонстрации движения
+            x += 1.0;
+
+            string movementCommand =
+                $"MOVEMENT {x} {y} {z}";
+
+            // Отправляем координаты
+            SendCommand(
+                socket,
+                serverEndPoint,
+                movementCommand
+            );
+
+            // Получаем ответ сервера
+            ReceiveResponse(
+                socket,
+                serverEndPoint
+            );
+
+            // Следующая отправка через 1 секунду
+            Thread.Sleep(1000);
+        }
+
+        socket.Close();
+
+        Console.WriteLine("Клиент остановлен.");
+    }
+
+    static void SendCommand(
+        Socket socket,
+        EndPoint serverEndPoint,
+        string command)
+    {
+        byte[] data = Encoding.UTF8.GetBytes(command);
+
+        socket.SendTo(
+            data,
+            serverEndPoint
+        );
+
+        Console.WriteLine(
+            $"Отправлено: {command}"
+        );
+    }
+
+    static void ReceiveResponse(
+        Socket socket,
+        EndPoint serverEndPoint)
+    {
+        byte[] buffer = new byte[1024];
+
+        EndPoint remoteEndPoint =
+            new IPEndPoint(IPAddress.Any, 0);
+
+        int received = socket.ReceiveFrom(
+            buffer,
+            ref remoteEndPoint
+        );
+
+        string response = Encoding.UTF8.GetString(
+            buffer,
+            0,
+            received
+        );
+
+        Console.WriteLine(
+            $"Ответ сервера: {response}"
+        );
+    }
+}
