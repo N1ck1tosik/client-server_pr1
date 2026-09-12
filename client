@@ -8,16 +8,16 @@ class Program
 {
     static void Main()
     {
-    string serverIp = "127.0.0.1";
+    string serverIp = "127.0.0.1"; //куда кидать udp пакеты
     int serverPort = 5000;
 
-        Socket socket = new Socket(
+        Socket socket = new Socket( //создание сокета
             AddressFamily.InterNetwork,
             SocketType.Dgram,
             ProtocolType.Udp
         );
 
-        EndPoint serverEndPoint = new IPEndPoint(
+        EndPoint serverEndPoint = new IPEndPoint( //создание адреса сервера
             IPAddress.Parse(serverIp),
             serverPort
         );
@@ -32,7 +32,7 @@ class Program
 
         while (true)
         {
-            if (Console.KeyAvailable)
+            if (Console.KeyAvailable) //проверка клавиатуры
             {
                 ConsoleKey key = Console.ReadKey(true).Key;
 
@@ -64,7 +64,7 @@ class Program
 
             ReceiveResponse(socket);
 
-            Thread.Sleep(1000);
+            Thread.Sleep(1000); // задержка в 1 секунду
         }
 
         socket.Close();
@@ -77,7 +77,7 @@ class Program
         EndPoint serverEndPoint,
         string command)
     {
-        byte[] data =
+        byte[] data = //комнда в байты
             Encoding.UTF8.GetBytes(command);
 
         socket.SendTo(
@@ -92,7 +92,7 @@ class Program
 
     static void ReceiveResponse(Socket socket)
     {
-        byte[] buffer = new byte[1024];
+        byte[] buffer = new byte[1024]; //буфер для ответа 
 
         EndPoint remoteEndPoint =
             new IPEndPoint(IPAddress.Any, 0);
