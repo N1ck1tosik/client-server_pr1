@@ -1,6 +1,6 @@
 # pr1
 
-комманды в терминале:
+команды в терминале:
 dotnet --vesion
 dotnet --info // для проверки
 dotnet new sln -n UdpTest
